@@ -53,11 +53,19 @@ public class QRCodeTask extends AsyncTask<String, Integer, Bitmap> {
 
   @Override
   protected Bitmap doInBackground(String... params) {
+    return generateBitmap(this.writer, this.source, this.width, this.height);
+  }
+
+  protected void onPostExecute(Bitmap result) {
+    delegate.processFinish(result);
+  }
+
+  public static Bitmap generateBitmap(final QRCodeWriter writer, final String source, final int width, final int height) {
     final Map<EncodeHintType, Object> hintsMap = new HashMap<>();
     hintsMap.put(EncodeHintType.ERROR_CORRECTION, ErrorCorrectionLevel.L);
-    hintsMap.put(EncodeHintType.MARGIN, 2);
-    final int qrWidth = 50;
-    final int qrHeight= 50;
+    hintsMap.put(EncodeHintType.MARGIN, 1);
+    final int qrWidth = width;
+    final int qrHeight = height;
     try {
       BitMatrix matrix = writer.encode(source, BarcodeFormat.QR_CODE, qrWidth, qrHeight, hintsMap);
       final int[] pixels = new int[qrWidth * qrHeight];
@@ -72,9 +80,5 @@ public class QRCodeTask extends AsyncTask<String, Integer, Bitmap> {
       Log.w(TAG, "Failed to generate QR code for source " + source + " with cause=" + e.getMessage());
       return null;
     }
-  }
-
-  protected void onPostExecute(Bitmap result) {
-    delegate.processFinish(result);
   }
 }
